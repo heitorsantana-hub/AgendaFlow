@@ -1,0 +1,142 @@
+<div class="mb-6 flex justify-between items-center">
+    <div>
+        <h1 class="text-2xl font-bold text-dark">Minha Agenda</h1>
+        <p class="text-gray-500 text-sm">Gerencie seus compromissos e espaços.</p>
+    </div>
+    <button onclick="abrirModal()" class="bg-dark text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-700">
+        + Bloquear Horário
+    </button>
+</div>
+
+<div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+    <span class="px-3 py-1 bg-white border border-gray-200 rounded-full text-xs font-medium text-gray-600 shadow-sm">Todos</span>
+    <span class="px-3 py-1 bg-blue-50 border border-blue-200 text-brand rounded-full text-xs font-medium">Agendados</span>
+    <span class="px-3 py-1 bg-green-50 border border-green-200 text-success rounded-full text-xs font-medium">Confirmados</span>
+    <span class="px-3 py-1 bg-yellow-50 border border-yellow-200 text-warning rounded-full text-xs font-medium">Pendentes</span>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    
+    {{#if agendamentos.length}}
+        {{#each agendamentos}}
+            <div class="bg-white p-5 rounded-lg shadow-sm border border-gray-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-sm font-bold text-dark">{{this.data}} às {{this.hora}}</span>
+                        
+                        {{#if (eq this.status 'Agendado')}}
+                            <span class="px-2 py-1 bg-blue-100 text-brand text-xs font-bold rounded-md">Agendado</span>
+                        {{else if (eq this.status 'Confirmado')}}
+                            <span class="px-2 py-1 bg-green-100 text-success text-xs font-bold rounded-md">Confirmado</span>
+                        {{else if (eq this.status 'Pendente')}}
+                            <span class="px-2 py-1 bg-yellow-100 text-warning text-xs font-bold rounded-md">Pendente</span>
+                        {{else if (eq this.status 'Cancelado')}}
+                            <span class="px-2 py-1 bg-red-100 text-danger text-xs font-bold rounded-md">Cancelado</span>
+                        {{else if (eq this.status 'Bloqueado')}}
+                            <span class="px-2 py-1 bg-gray-200 text-gray-700 text-xs font-bold rounded-md">Bloqueado</span>
+                        {{else}}
+                            <span class="px-2 py-1 bg-gray-200 text-gray-600 text-xs font-bold rounded-md">{{this.status}}</span>
+                        {{/if}}
+                    </div>
+                    
+                    <h3 class="font-semibold text-gray-800">{{this.clienteNome}}</h3>
+                    <p class="text-sm text-gray-500 mt-1 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        {{this.espacoNome}}
+                    </p>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-gray-100 flex gap-2">
+                    <form action="/agendamento/{{this.id}}/confirmar" method="POST" class="flex-1">
+                        <button class="w-full text-xs font-medium text-success bg-green-50 hover:bg-green-100 py-1.5 rounded border border-green-200 transition">Confirmar</button>
+                    </form>
+                    <form action="/agendamento/{{this.id}}/cancelar" method="POST" class="flex-1">
+                        <button class="w-full text-xs font-medium text-danger bg-red-50 hover:bg-red-100 py-1.5 rounded border border-red-200 transition">Cancelar</button>
+                    </form>
+                    <a href="{{this.linkZap}}" target="_blank" class="block text-center w-full mt-2 text-xs font-medium text-white bg-green-500 hover:bg-green-600 py-1.5 rounded transition">
+                    📲 Lembrar no WhatsApp
+                    </a>
+
+                    <a href="{{this.linkGCal}}" target="_blank" class="block text-center w-full mt-2 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 py-1.5 rounded border border-gray-300 transition flex items-center justify-center gap-1">
+                        <svg class="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
+                        Sincronizar Google Agenda
+                    </a>
+
+                </div>
+            </div>
+        {{/each}}
+    {{else}}
+        <div class="col-span-full bg-white p-8 text-center rounded-lg border border-dashed border-gray-300">
+            <p class="text-gray-500">Nenhum agendamento encontrado para este período.</p>
+        </div>
+    {{/if}}
+
+</div>  
+
+<div id="modalBloqueio" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 overflow-hidden">
+        
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+            <h3 class="text-lg font-bold text-dark">Bloquear Horário</h3>
+            <button onclick="fecharModal()" class="text-gray-400 hover:text-gray-600 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <div class="p-6">
+            <form action="/bloquear" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Espaço</label>
+                    <select name="espaco" class="w-full border-gray-300 rounded-md shadow-sm p-2.5 border focus:ring-gray-500 focus:border-gray-500" required>
+                        <option value="1">Consultório A</option>
+                        <option value="2">Laboratório 1</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Data</label>
+                        <input type="date" name="data" class="w-full border-gray-300 rounded-md shadow-sm p-2.5 border focus:ring-gray-500 focus:border-gray-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Horário</label>
+                        <input type="time" name="hora" class="w-full border-gray-300 rounded-md shadow-sm p-2.5 border focus:ring-gray-500 focus:border-gray-500" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Motivo (Opcional)</label>
+                    <input type="text" name="motivo" placeholder="Ex: Manutenção, Almoço..." class="w-full border-gray-300 rounded-md shadow-sm p-2.5 border focus:ring-gray-500 focus:border-gray-500">
+                </div>
+                
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" onclick="fecharModal()" class="px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-dark text-white rounded-md text-sm font-medium hover:bg-gray-700 transition">
+                        Confirmar Bloqueio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('modalBloqueio');
+
+    function abrirModal() {
+        modal.classList.remove('hidden');
+    }
+
+    function fecharModal() {
+        modal.classList.add('hidden');
+    }
+
+    // Fecha o modal se clicar fora da caixa branca
+    modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+            fecharModal();
+        }
+    });
+</script>
